@@ -30,6 +30,7 @@ import (
         "sync"
         "sync/atomic"
         "time"
+        "syscall"
 
         fhttp "github.com/bogdanfinn/fhttp"
         tlsclient "github.com/bogdanfinn/tls-client"
@@ -3931,4 +3932,13 @@ func main() {
         if err := srv.ListenAndServe(); err != nil {
                 log.Fatal(err)
         }
+}
+
+func raiseNoFileLimit() error {
+	var rLimit syscall.Rlimit
+	if err := syscall.Getrlimit(syscall.RLIMIT_NOFILE, &rLimit); err != nil {
+		return err
+	}
+	rLimit.Cur = rLimit.Max
+	return syscall.Setrlimit(syscall.RLIMIT_NOFILE, &rLimit)
 }
